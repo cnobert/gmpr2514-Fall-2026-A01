@@ -4,10 +4,10 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Lesson07_MA_Next;
 
-public class Actor
+public abstract class Actor
 {
     protected SimpleAnimation _animationAlive, _animationDying;
-    protected float _dyingTimer = 0;
+    protected float _dyingTimer = 0, _dyingDuration;
 
     protected enum State {Alive, Dying, Dead}
     protected State _state = State.Alive;
@@ -33,4 +33,37 @@ public class Actor
         _gameBoundingBox = gbb;
     }
 
+    internal abstract void LoadContent(ContentManager content);
+
+    internal virtual void Update(GameTime gameTime)
+    {
+        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        switch(_state)
+        {
+            case State.Alive:
+                _position += Direction * _speed * dt;
+                if(Direction != Vector2.Zero)
+                    _animationAlive?.Update(gameTime);
+                break;
+            case State.Dying:
+                _dyingTimer += dt;
+                if(_dyingTimer >= _dyingDuration)
+                    _state = State.Dead;
+                _animationDying?.Update(gameTime);
+                break;
+            case State.Dead:
+                break;
+        }
+    }
+
+    internal abstract void Draw(SpriteBatch spriteBatch);
+
+    internal void Die()
+    {
+        if (_state == State.Alive)
+        {
+            _state = State.Dying;
+            _dyingTimer = 0;
+        }
+    }
 }

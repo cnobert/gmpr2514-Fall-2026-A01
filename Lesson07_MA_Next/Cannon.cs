@@ -6,22 +6,31 @@ namespace Lesson07_MA_Next;
 
 public class Cannon : Actor
 {
-    private const float _DyingDuration = 1f;
-
-    private CannonBall[] _cBalls;
+    private Projectile[] _projectiles;
 
     internal override void Initialize(Vector2 position, float speed, Rectangle gbb)
     {
         base.Initialize(position, speed, gbb);
 
-        _cBalls = new CannonBall[10];
-        for(int c = 0; c < _cBalls.Length; c++)
-        {
-            _cBalls[c] = new CannonBall();
-            _cBalls[c].Initialize(200, gbb);
-        }
+        _projectiles = new Projectile[4];
+
+        _projectiles[0] = new CannonBall();
+        _projectiles[0].Initialize(200, gbb);
+        _projectiles[1] = new FireBall();
+        _projectiles[1].Initialize(200, gbb);
+        
+        _projectiles[2] = new CannonBall();
+        _projectiles[2].Initialize(200, gbb);
+        _projectiles[3] = new CannonBall();
+        _projectiles[3].Initialize(200, gbb);
+        // for(int c = 0; c < _projectiles.Length; c++)
+        // {
+        //     _projectiles[c] = new CannonBall();
+        //     _projectiles[c].Initialize(200, gbb);
+        // }
     }
-    internal void LoadContent(ContentManager content)
+    
+    internal override void LoadContent(ContentManager content)
     {
         _texture = content.Load<Texture2D>("Cannon");
         _dimensions = new Vector2(_texture.Width / 4, _texture.Height);
@@ -33,39 +42,34 @@ public class Cannon : Actor
         int frameCount = dyingTexture.Width / frameWidth;
         float framesPerSecond = 8f;
         _animationDying = new SimpleAnimation(dyingTexture, frameWidth, frameHeight, frameCount, framesPerSecond);
+        _dyingDuration = 1;
 
-        foreach(CannonBall c in _cBalls)
+        foreach(CannonBall c in _projectiles)
             c.LoadContent(content);
     }
-    internal void Update(GameTime gameTime)
+    
+    internal override void Update(GameTime gameTime)
     {
-        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        base.Update(gameTime);
         switch(_state)
         {
             case State.Alive:
-                _position += Direction * _speed * dt;
                 //MathHelper.Clamp keeps a number between a minimum and a maximum:
                 _position.X = MathHelper.Clamp(
                     _position.X,
                     _gameBoundingBox.Left,
                     _gameBoundingBox.Right - BoundingBox.Width);
-                if(Direction != Vector2.Zero)
-                    _animationAlive?.Update(gameTime);
                 break;
             case State.Dying:
-                _dyingTimer += dt;
-                if(_dyingTimer >= _DyingDuration)
-                    _state = State.Dead;
-                _animationDying?.Update(gameTime);
                 break;
             case State.Dead:
                 break;
         }
-
-        foreach(CannonBall c in _cBalls)
+        foreach(CannonBall c in _projectiles)
             c.Update(gameTime);
     }
-    internal void Draw(SpriteBatch spriteBatch)
+    
+    internal override void Draw(SpriteBatch spriteBatch)
     {
         switch(_state)
         {
@@ -82,17 +86,8 @@ public class Cannon : Actor
                 break;
         }
 
-        foreach(CannonBall c in _cBalls)
+        foreach(CannonBall c in _projectiles)
             c.Draw(spriteBatch);
-    }
-
-    internal void Die()
-    {
-        if (_state == State.Alive)
-        {
-            _state = State.Dying;
-            _dyingTimer = 0;
-        }
     }
 
     internal void Shoot()
@@ -101,15 +96,15 @@ public class Cannon : Actor
             return;
 
         int index = 0;
-        while(index < _cBalls.Length)
+        while(index < _projectiles.Length)
         {
-            if(_cBalls[index].Shootable)
+            if(_projectiles[index].Shootable)
             {
                 //shoot it
-                float cbPositionX = BoundingBox.Center.X - _cBalls[index].BoundingBox.Width / 2;
-                float cbPositionY = BoundingBox.Top - _cBalls[index].BoundingBox.Height;
-                _cBalls[index].Shoot(new Vector2(cbPositionX, cbPositionY), new Vector2(0, -1));
-                index = _cBalls.Length; //we've shot a Cannon Ball, now exit loop
+                float cbPositionX = BoundingBox.Center.X - _projectiles[index].BoundingBox.Width / 2;
+                float cbPositionY = BoundingBox.Top - _projectiles[index].BoundingBox.Height;
+                _projectiles[index].Shoot(new Vector2(cbPositionX, cbPositionY), new Vector2(0, -1));
+                index = _projectiles.Length; //we've shot a Cannon Ball, now exit loop
             }
             index++;
         }
@@ -117,7 +112,7 @@ public class Cannon : Actor
 
     internal bool ProcessCollision(Rectangle boundingBox)
     {
-        foreach(CannonBall c in _cBalls)
+        foreach(CannonBall c in _projectiles)
         {
             if(c.ProcessCollision(boundingBox))
                 return true;

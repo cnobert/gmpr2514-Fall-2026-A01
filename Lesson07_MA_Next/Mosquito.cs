@@ -5,46 +5,24 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Lesson07_MA_Next;
 
-public class Mosquito
+public class Mosquito : Actor
 {
-    private const float _DyingDuration = 1f;
-    
-    private SimpleAnimation _animationAlive, _animationDying;
-    private float _dyingTimer = 0;
-    private enum State {Alive, Dying, Dead}
-    private State _state = State.Alive;
-    
-    private Vector2 _position;
-    private float _speed;
-    private Texture2D _texture;
+    private const float _DyingDuration = 1f, _FireBallSpeed = 180f, _ShotsPerSecond = 0.4f;
+
     private FireBall _fireBall;
-    private const float _FireBallSpeed = 180f;
-    private const float _ShotsPerSecond = 0.4f;
-    private Rectangle _gameBoundingBox;
 
-    internal bool Alive { get => _state == State.Alive;}
-
-    internal Vector2 Direction {get; set;} = Vector2.Zero;
-    // todo: refactor so that it doesn't depend on knowing there are 11 frames to find out the width
-    internal Rectangle BoundingBox
-    {
-        get 
-        { 
-            return new Rectangle((int)_position.X, (int)_position.Y, _texture.Width / 11, _texture.Height);
-        }
-    }
-
+    // we don't need to add "override", because this Initialize has a different method signature than
+    // the one that Mosquito inherited from Actor
     internal void Initialize(Vector2 position, float speed, Vector2 direction, Rectangle gameBoundingBox)
     {
-        _position = position;
-        _speed = speed;
-        _gameBoundingBox = gameBoundingBox;
+        base.Initialize(position, speed, gameBoundingBox);
+
         Direction = direction;
-        
+
         _fireBall = new FireBall();
         _fireBall.Initialize(_FireBallSpeed, gameBoundingBox);
     }
-    internal void LoadContent(ContentManager content)
+    internal override void LoadContent(ContentManager content)
     {
         _fireBall.LoadContent(content);
         _texture = content.Load<Texture2D>("Mosquito");
@@ -58,16 +36,16 @@ public class Mosquito
         _animationDying = new SimpleAnimation(dyingTexture, frameWidth, frameHeight, frameCount, framesPerSecond);
     
     }
-    internal void Update(GameTime gameTime)
+    
+    internal override void Update(GameTime gameTime)
     {
-        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        base.Update(gameTime);
+
         switch(_state)
         {
             case State.Alive:
-                _position += Direction * _speed * dt;
                 if(BoundingBox.Left < _gameBoundingBox.Left || BoundingBox.Right > _gameBoundingBox.Right)
                     Direction = new Vector2(Direction.X * -1, Direction.Y);
-                _animationAlive?.Update(gameTime);
                 
                 if (_fireBall.Shootable && Random.Shared.Next(150) == 0)
                 {
@@ -79,17 +57,13 @@ public class Mosquito
                 }
                 break;
             case State.Dying:
-                _dyingTimer += dt;
-                if(_dyingTimer >= _DyingDuration)
-                    _state = State.Dead;
-                _animationDying?.Update(gameTime);
                 break;
             case State.Dead:
                 break;
         }
         _fireBall.Update(gameTime);
     }
-    internal void Draw(SpriteBatch spriteBatch)
+    internal override void Draw(SpriteBatch spriteBatch)
     {
         switch(_state)
         {
@@ -108,11 +82,5 @@ public class Mosquito
     internal bool ProcessCollision(Rectangle boundingBox)
     {
         return _fireBall.ProcessCollision(boundingBox);
-    }
-
-    internal void Die()
-    {
-        _state = State.Dying;
-        _dyingTimer = 0;
     }
 }
