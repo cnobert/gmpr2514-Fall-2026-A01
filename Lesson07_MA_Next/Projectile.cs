@@ -21,6 +21,8 @@ public abstract class Projectile
     }
     internal bool Shootable { get => _state == State.NotFlying; }
 
+    internal abstract void LoadContent(ContentManager content);
+
     internal void Initialize(float speed, Rectangle gameBoundingBox)
     {
         _position = Vector2.Zero;
@@ -37,6 +39,8 @@ public abstract class Projectile
         {
             case State.Flying:
                 _position += _direction * _speed * dt;
+                if(!BoundingBox.Intersects(_gameBoundingBox))
+                    _state = State.NotFlying;
                 break;
             case State.NotFlying:
                 break;

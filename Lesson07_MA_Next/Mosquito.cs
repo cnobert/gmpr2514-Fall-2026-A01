@@ -27,7 +27,8 @@ public class Mosquito : Actor
         _fireBall.LoadContent(content);
         _texture = content.Load<Texture2D>("Mosquito");
         _animationAlive = new SimpleAnimation(_texture, _texture.Width / 11, _texture.Height, 11, 8f);
-        
+        _dimensions = new Vector2(_texture.Width / 11, _texture.Height);
+
         Texture2D dyingTexture = content.Load<Texture2D>("Poof");
         int frameWidth = 16;
         int frameHeight = dyingTexture.Height;

@@ -18,7 +18,6 @@ public class Cannon : Actor
         _projectiles[0].Initialize(200, gbb);
         _projectiles[1] = new FireBall();
         _projectiles[1].Initialize(200, gbb);
-        
         _projectiles[2] = new CannonBall();
         _projectiles[2].Initialize(200, gbb);
         _projectiles[3] = new CannonBall();
@@ -44,8 +43,8 @@ public class Cannon : Actor
         _animationDying = new SimpleAnimation(dyingTexture, frameWidth, frameHeight, frameCount, framesPerSecond);
         _dyingDuration = 1;
 
-        foreach(CannonBall c in _projectiles)
-            c.LoadContent(content);
+        foreach(Projectile p in _projectiles)
+            p.LoadContent(content);
     }
     
     internal override void Update(GameTime gameTime)
@@ -65,8 +64,8 @@ public class Cannon : Actor
             case State.Dead:
                 break;
         }
-        foreach(CannonBall c in _projectiles)
-            c.Update(gameTime);
+        foreach(Projectile p in _projectiles)
+            p.Update(gameTime);
     }
     
     internal override void Draw(SpriteBatch spriteBatch)
@@ -86,8 +85,8 @@ public class Cannon : Actor
                 break;
         }
 
-        foreach(CannonBall c in _projectiles)
-            c.Draw(spriteBatch);
+        foreach(Projectile p in _projectiles)
+            p.Draw(spriteBatch);
     }
 
     internal void Shoot()
@@ -112,9 +111,9 @@ public class Cannon : Actor
 
     internal bool ProcessCollision(Rectangle boundingBox)
     {
-        foreach(CannonBall c in _projectiles)
+        foreach(Projectile p in _projectiles)
         {
-            if(c.ProcessCollision(boundingBox))
+            if(p.ProcessCollision(boundingBox))
                 return true;
         }
         return false;

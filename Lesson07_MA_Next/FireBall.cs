@@ -10,7 +10,7 @@ public class FireBall : Projectile
     private const int _FrameCount = 8;
     private Texture2D _texture;
 
-    internal void LoadContent(ContentManager content)
+    internal override void LoadContent(ContentManager content)
     {
         _texture = content.Load<Texture2D>("Fireball");
         _animation = new SimpleAnimation(_texture, _texture.Width / _FrameCount, _texture.Height, _FrameCount, 10f);

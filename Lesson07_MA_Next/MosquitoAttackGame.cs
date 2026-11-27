@@ -45,7 +45,7 @@ public class MosquitoAttackGame : Game
         _cannon = new Cannon();
         _cannon.Initialize(new Vector2(50, 325), 150, GameBoundingBox);
 
-        _mosquitoes = new Mosquito[10];
+        _mosquitoes = new Mosquito[1];
         for(int c = 0; c < _mosquitoes.Length; c++)
         {
             _mosquitoes[c] = new Mosquito();

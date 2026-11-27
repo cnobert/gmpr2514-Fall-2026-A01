@@ -8,7 +8,7 @@ public class CannonBall : Projectile
 {
     private Texture2D _texture;
 
-    internal void LoadContent(ContentManager content)
+    internal override void LoadContent(ContentManager content)
     {
         _texture = content.Load<Texture2D>("CannonBall");
         _dimensions = new Vector2(_texture.Width, _texture.Height);
